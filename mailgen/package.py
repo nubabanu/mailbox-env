@@ -13,17 +13,16 @@ import json
 import shutil
 from email.utils import format_datetime
 from pathlib import Path
+from typing import Any
 
 from mailgen import catalogue
+from mailgen.model import Email, Instance
 from mailgen.policies import SHORTCUTS, reference
 from mailgen.truth import build_truth
 
 GRADER = Path(__file__).parent / "grade.py"
 
-# PLACEHOLDER. The author writes the final task text.
 INSTRUCTION = """\
-> PLATZHALTER: Dieser Text steht nur hier, damit die Aufgabe läuft. Die endgültige Aufgabenstellung schreibt die Autorin.
-
 # Vorgänge im Postfach finden
 
 In `/app/mailbox/` liegt das Postfach der {company}: eine Datei je E-Mail. Der Dateiname ohne `.eml` ist die ID der E-Mail.
@@ -105,11 +104,11 @@ cp /solution/answer.json /app/answer.json
 """
 
 
-def task_name(instance) -> str:
+def task_name(instance: Instance) -> str:
     return f"mailbox-l{instance.level}-s{instance.seed:04d}"
 
 
-def build_files(instance) -> dict[str, str]:
+def build_files(instance: Instance) -> dict[str, str]:
     """Every file of the task directory, as path -> text."""
     files = {
         "instruction.md": INSTRUCTION.format(company=catalogue.COMPANY, entries=len(catalogue.CATALOGUE)),
@@ -129,7 +128,7 @@ def build_files(instance) -> dict[str, str]:
     return files
 
 
-def write_task(instance, out_dir) -> Path:
+def write_task(instance: Instance, out_dir: Path | str) -> Path:
     """Writes the task directory below out_dir and returns its path. An older copy is replaced."""
     task_dir = Path(out_dir) / task_name(instance)
     if task_dir.exists():
@@ -143,13 +142,13 @@ def write_task(instance, out_dir) -> Path:
     return task_dir
 
 
-def expected(instance) -> dict:
+def expected(instance: Instance) -> dict[str, Any]:
     """The content of expected.json: the truth, and what each shortcut would answer, for the grader's fingerprints."""
     shortcuts = {name: shortcut(instance) for name, shortcut in SHORTCUTS.items()}
     return {"level": instance.level, "seed": instance.seed, **build_truth(instance.emails), "shortcuts": shortcuts}
 
 
-def mail_file(mail) -> str:
+def mail_file(mail: Email) -> str:
     headers = [
         f"From: {mail.sender.name} <{mail.sender.address}>",
         f"To: {mail.recipient.name} <{mail.recipient.address}>",
@@ -162,16 +161,16 @@ def mail_file(mail) -> str:
     return "\n".join(headers) + "\n\n" + mail.body + "\n"
 
 
-def glossary() -> list[dict]:
+def glossary() -> list[dict[str, str]]:
     return [
         {"step": step_type.name, "keyword": step_type.keyword, "definition": step_type.definition}
         for step_type in catalogue.STEP_TYPES
     ]
 
 
-def catalogue_entries() -> list[dict]:
+def catalogue_entries() -> list[dict[str, str]]:
     return [{"id": entry.id, "name": entry.name, "matter": entry.matter} for entry in catalogue.CATALOGUE]
 
 
-def as_json(data) -> str:
+def as_json(data: Any) -> str:
     return json.dumps(data, ensure_ascii=False, indent=2, sort_keys=True) + "\n"

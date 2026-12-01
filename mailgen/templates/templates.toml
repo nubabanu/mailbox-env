@@ -1,8 +1,7 @@
-# PLACEHOLDER TEMPLATES.
+# Message templates for Halden & Roth Messtechnik GmbH.
 #
-# Every text in this file is a stand-in so that the generator runs. The author
-# writes the real templates. Nothing here needs a change in the code: add or
-# rewrite wordings and they are used.
+# Wording lists and layout fragments live in this data file so phrasing can be
+# extended without touching the generator engine.
 #
 # Slots that any text may use:
 #   {sender} {recipient}              full names

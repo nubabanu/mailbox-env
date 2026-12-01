@@ -3,9 +3,10 @@
 import dataclasses
 import random
 from datetime import date, datetime
+from itertools import pairwise
 
 from mailgen import catalogue
-from mailgen.model import Process, Step
+from mailgen.model import Person, Process, Step
 from mailgen.policies import thread_start
 from mailgen.sampler import DIAL, broken_guarantees, differ, office_hours, sample_instance, share_a_process
 from mailgen.truth import build_truth
@@ -59,7 +60,7 @@ def test_times_in_a_case_only_go_forward(instance):
     for case in instance.cases:
         times = [mail.sent for mail in sorted(instance.emails, key=lambda mail: mail.sent) if mail.case is case]
         assert len(times) == len(case.path)
-        assert all(earlier < later for earlier, later in zip(times, times[1:]))
+        assert all(earlier < later for earlier, later in pairwise(times))
 
 
 def test_a_mail_without_reference_hangs_on_an_older_mail_of_its_case(instance):
@@ -90,7 +91,7 @@ def test_level_1_takes_no_help_away():
         for case in instance.cases:
             threads = {thread_start(mail) for mail in instance.emails if mail.case is case}
             assert len(threads) == 1
-        people = {}
+        people: dict[Person, set[str]] = {}
         for case in instance.cases:
             for person in case.people.values():
                 people.setdefault(person, set()).add(case.process)
@@ -103,14 +104,15 @@ def test_level_3_takes_help_away():
         mails = [mail for mail in instance.emails if mail.case]
         assert any(not mail.names_step for mail in mails)
         assert any(not mail.uses_keyword for mail in mails)
-        assert any(mail.case.reference not in mail.text for mail in mails)
+        assert any(mail.case is not None and mail.case.reference not in mail.text for mail in mails)
         assert any(mail.forwards for mail in mails)
         assert any(mail.answers and mail.answers.case is not mail.case for mail in mails)
-        threads_of_case = {}
+        threads_of_case: dict[str, set[str]] = {}
         for mail in mails:
+            assert mail.case is not None
             threads_of_case.setdefault(mail.case.id, set()).add(thread_start(mail))
         assert any(len(threads) > 1 for threads in threads_of_case.values())
-        people = {}
+        people: dict[Person, set[str]] = {}
         for case in instance.cases:
             for person in case.people.values():
                 people.setdefault(person, set()).add(case.process)
@@ -118,7 +120,9 @@ def test_level_3_takes_help_away():
 
 
 def test_processes_with_the_same_roles_order_and_things_do_not_differ():
-    one = Process("X1", "one", "", (Step("A", "r", "s", then=("B",)), Step("B", "s", "r")), "Waren", "{thing}", "N-{number}")
+    one = Process(
+        "X1", "one", "", (Step("A", "r", "s", then=("B",)), Step("B", "s", "r")), "Waren", "{thing}", "N-{number}"
+    )
     same = dataclasses.replace(one, id="X2", name="two")
     other_order = dataclasses.replace(one, id="X3", steps=(Step("B", "s", "r", then=("A",)), Step("A", "r", "s")))
     other_things = dataclasses.replace(one, id="X4", things="Reisen")

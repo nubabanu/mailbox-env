@@ -12,7 +12,7 @@ from itertools import combinations
 
 from mailgen import catalogue
 from mailgen.grade import grade
-from mailgen.model import Case, Email, Instance
+from mailgen.model import Case, Email, Instance, Person, Process
 from mailgen.policies import SHORTCUTS
 from mailgen.render import render
 from mailgen.truth import build_truth
@@ -36,14 +36,20 @@ class Dial:
     days: int                         # the cases start within this many days
 
 
-# A starting point. The pilot runs decide the numbers.
+# Difficulty settings per level.
 DIAL = {
-    1: Dial(processes=3, emails=40, lookalike_pairs=(0, 0), triple=False, shared_people=False,
-            new_thread=0.0, wrong_thread=0.0, noise=0.0, foreign_subject=0.0, no_keyword=0.0, no_reference=0.0, days=30),
-    2: Dial(processes=5, emails=150, lookalike_pairs=(2, 2), triple=False, shared_people=True,
-            new_thread=0.2, wrong_thread=0.0, noise=0.1, foreign_subject=0.3, no_keyword=0.3, no_reference=0.2, days=60),
-    3: Dial(processes=8, emails=400, lookalike_pairs=(3, 4), triple=True, shared_people=True,
-            new_thread=0.5, wrong_thread=0.3, noise=0.2, foreign_subject=0.6, no_keyword=0.6, no_reference=0.45, days=90),
+    1: Dial(
+        processes=3, emails=40, lookalike_pairs=(0, 0), triple=False, shared_people=False,
+        new_thread=0.0, wrong_thread=0.0, noise=0.0, foreign_subject=0.0, no_keyword=0.0, no_reference=0.0, days=30,
+    ),
+    2: Dial(
+        processes=5, emails=150, lookalike_pairs=(2, 2), triple=False, shared_people=True,
+        new_thread=0.2, wrong_thread=0.0, noise=0.1, foreign_subject=0.3, no_keyword=0.3, no_reference=0.2, days=60,
+    ),
+    3: Dial(
+        processes=8, emails=400, lookalike_pairs=(3, 4), triple=True, shared_people=True,
+        new_thread=0.5, wrong_thread=0.3, noise=0.2, foreign_subject=0.6, no_keyword=0.6, no_reference=0.45, days=90,
+    ),
 }
 
 START = datetime(2025, 3, 3, 8, 0, tzinfo=timezone(timedelta(hours=1)))
@@ -54,7 +60,7 @@ FORWARD_SHARE = 0.5  # of the mails that start a new thread inside a case, this 
 
 def sample_instance(level: int, seed: int) -> Instance:
     """The first sample for this level and seed that keeps every guarantee."""
-    rejected = []
+    rejected: list[str] = []
     for attempt in range(MAX_ATTEMPTS):
         rng = random.Random(f"mailgen-{level}-{seed}-{attempt}")
         instance = build(level, seed, rng)
@@ -66,7 +72,7 @@ def sample_instance(level: int, seed: int) -> Instance:
     raise RuntimeError(f"level {level}, seed {seed}: no sample keeps the guarantees, last problem: {rejected[-1]}")
 
 
-def build(level: int, seed: int, rng) -> Instance:
+def build(level: int, seed: int, rng: random.Random) -> Instance:
     dial = DIAL[level]
     processes, lookalikes = choose_processes(dial, rng)
     pools = cast_pools(processes, dial, rng)
@@ -79,7 +85,7 @@ def build(level: int, seed: int, rng) -> Instance:
     return Instance(level, seed, processes, lookalikes, cases, emails)
 
 
-def choose_processes(dial, rng):
+def choose_processes(dial: Dial, rng: random.Random) -> tuple[list[Process], list[tuple[str, str]]]:
     """Which processes occur, and which look-alike pairs among them share people and things."""
     for _ in range(1000):
         chosen = sorted(rng.sample(catalogue.PROCESSES, dial.processes), key=lambda process: process.id)
@@ -95,18 +101,19 @@ def choose_processes(dial, rng):
     raise ValueError("the catalogue has no set of processes that fits the dial")
 
 
-def share_a_process(pairs) -> bool:
+def share_a_process(pairs: list[tuple[str, str]]) -> bool:
     members = [process_id for pair in pairs for process_id in pair]
     return len(set(members)) < len(members)
 
 
-def cast_pools(processes, dial, rng) -> dict:
+def cast_pools(processes: list[Process], dial: Dial, rng: random.Random) -> dict[tuple[str, str], list[Person]]:
     """The people each process may use for each role.
 
     With shared people every process draws from everybody who can play the role.
     Without, each process gets one person per role whom no other process uses.
     """
-    pools, used = {}, []
+    pools: dict[tuple[str, str], list[Person]] = {}
+    used: list[Person] = []
     for process in processes:
         for role in process.roles():
             people = catalogue.PEOPLE[role]
@@ -117,11 +124,18 @@ def cast_pools(processes, dial, rng) -> dict:
     return pools
 
 
-def sample_cases(processes, lookalikes, pools, dial, rng) -> list[Case]:
+def sample_cases(
+    processes: list[Process],
+    lookalikes: list[tuple[str, str]],
+    pools: dict[tuple[str, str], list[Person]],
+    dial: Dial,
+    rng: random.Random,
+) -> list[Case]:
     """Two cases for every process, then more for random processes until the mailbox is full."""
     wanted = dial.emails * (1 - dial.noise)
     waiting = processes * 2
-    cases, mails = [], 0
+    cases: list[Case] = []
+    mails = 0
     while waiting or mails < wanted:
         process = waiting.pop(0) if waiting else rng.choice(processes)
         twin = free_twin(process, cases, lookalikes, rng)
@@ -131,7 +145,9 @@ def sample_cases(processes, lookalikes, pools, dial, rng) -> list[Case]:
     return cases
 
 
-def free_twin(process, cases, lookalikes, rng) -> Case | None:
+def free_twin(
+    process: Process, cases: list[Case], lookalikes: list[tuple[str, str]], rng: random.Random
+) -> Case | None:
     """A case of a look-alike process that has no twin yet, if there is one."""
     partners = [b if a == process.id else a for a, b in lookalikes if process.id in (a, b)]
     taken = [case.twin for case in cases if case.twin]
@@ -139,14 +155,22 @@ def free_twin(process, cases, lookalikes, rng) -> Case | None:
     return rng.choice(free) if free else None
 
 
-def new_case(case_id: str, process, pools, twin, rng) -> Case:
+def new_case(
+    case_id: str,
+    process: Process,
+    pools: dict[tuple[str, str], list[Person]],
+    twin: Case | None,
+    rng: random.Random,
+) -> Case:
     """A case with its path, people and named things. A twin hands over what the two processes have in common."""
     other = catalogue.PROCESS_BY_ID[twin.process] if twin else None
     if other and other.things == process.things:
+        assert twin is not None
         thing = twin.thing
     else:
         thing = rng.choice(catalogue.THINGS[process.things])
     if other and other.reference == process.reference:
+        assert twin is not None
         reference = twin.reference
     else:
         reference = process.reference.format(number=rng.randint(10000, 99999))
@@ -162,7 +186,7 @@ def new_case(case_id: str, process, pools, twin, rng) -> Case:
     )
 
 
-def walk(process, rng) -> list[str]:
+def walk(process: Process, rng: random.Random) -> list[str]:
     """One path through the process graph: from the first step until nothing follows."""
     path = [process.steps[0].type]
     while process.step(path[-1]).then and len(path) < MAX_STEPS:
@@ -170,9 +194,14 @@ def walk(process, rng) -> list[str]:
     return path
 
 
-def cast(process, pools, twin, rng) -> dict:
+def cast(
+    process: Process,
+    pools: dict[tuple[str, str], list[Person]],
+    twin: Case | None,
+    rng: random.Random,
+) -> dict[str, Person]:
     """One person per role, nobody twice. A twin case hands over everybody who can play a role here."""
-    people = {}
+    people: dict[str, Person] = {}
     for role in process.roles():
         busy = list(people.values())
         able = catalogue.PEOPLE[role]
@@ -183,11 +212,11 @@ def cast(process, pools, twin, rng) -> dict:
     return people
 
 
-def case_mails(case, dial, rng) -> list[Email]:
+def case_mails(case: Case, dial: Dial, rng: random.Random) -> list[Email]:
     """The mails of one case in the order of time. Each answers the mail before, forwards it, or starts a new thread."""
     process = catalogue.PROCESS_BY_ID[case.process]
     sent = office_hours(START + timedelta(minutes=rng.randrange(dial.days * 24 * 60)), rng)
-    mails = []
+    mails: list[Email] = []
     for step_type in case.path:
         step = process.step(step_type)
         mail = Email(
@@ -212,7 +241,7 @@ def case_mails(case, dial, rng) -> list[Email]:
     return mails
 
 
-def office_hours(moment: datetime, rng) -> datetime:
+def office_hours(moment: datetime, rng: random.Random) -> datetime:
     """The same moment if the office is open (weekdays, 8 to 17 o'clock), else some time on the next day it is."""
     if moment.weekday() < 5 and 8 <= moment.hour < 17:
         return moment
@@ -223,25 +252,27 @@ def office_hours(moment: datetime, rng) -> datetime:
     return moment.replace(hour=rng.randrange(8, 17), minute=rng.randrange(60))
 
 
-def misfile(emails, dial, rng) -> None:
+def misfile(emails: list[Email], dial: Dial, rng: random.Random) -> None:
     """Some mails that start a thread are instead sent as an answer to an old mail of another case
     between the same two people."""
     for mail in emails:
         if mail.answers or mail.forwards or rng.random() >= dial.wrong_thread:
             continue
         older = [
-            other for other in emails
-            if other.case is not mail.case and other.sent < mail.sent
+            other
+            for other in emails
+            if other.case is not mail.case
+            and other.sent < mail.sent
             and {other.sender, other.recipient} == {mail.sender, mail.recipient}
         ]
         if older:
             mail.answers = rng.choice(older)
 
 
-def noise_mails(emails, dial, rng) -> list[Email]:
+def noise_mails(emails: list[Email], dial: Dial, rng: random.Random) -> list[Email]:
     """Mails that belong to no process, as many as the dial's share of the mailbox."""
     staff = catalogue.PEOPLE["Mitarbeiter"]
-    mails = []
+    mails: list[Email] = []
     for _ in range(round(len(emails) * dial.noise / (1 - dial.noise))):
         kind = rng.choice(catalogue.NOISE)
         if kind.auto_reply:
@@ -256,7 +287,7 @@ def noise_mails(emails, dial, rng) -> list[Email]:
     return mails
 
 
-def number(emails, rng) -> None:
+def number(emails: list[Email], rng: random.Random) -> None:
     """Shuffles the mails and gives them neutral IDs, so that neither an ID nor the file order says anything."""
     rng.shuffle(emails)
     for position, mail in enumerate(emails, start=1):
@@ -264,9 +295,9 @@ def number(emails, rng) -> None:
         mail.message_id = f"<{rng.getrandbits(64):016x}@{mail.sender.address.split('@')[1]}>"
 
 
-def broken_guarantees(instance) -> list[str]:
+def broken_guarantees(instance: Instance) -> list[str]:
     """What is wrong with an instance. An empty list means it keeps every guarantee."""
-    problems = []
+    problems: list[str] = []
     for one, other in combinations(instance.processes, 2):
         if not differ(one, other):
             problems.append(f"{one.id} and {other.id} differ in neither roles, step order nor named things")
@@ -280,6 +311,6 @@ def broken_guarantees(instance) -> list[str]:
     return problems
 
 
-def differ(one, other) -> bool:
+def differ(one: Process, other: Process) -> bool:
     """Two processes can be told apart by who writes to whom, by the order of steps or by the things they name."""
     return one.who_to_whom() != other.who_to_whom() or one.order() != other.order() or one.things != other.things

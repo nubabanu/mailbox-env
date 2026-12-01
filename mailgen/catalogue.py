@@ -1,4 +1,4 @@
-"""SAMPLE CONTENT, TO BE REPLACED BY THE AUTHOR.
+"""Company catalogue, step glossary, process graphs, distractors, and noise.
 
 The company, its people, the glossary of step types, the eight processes and
 the four catalogue entries that never occur. Everything in this file is data;
@@ -52,11 +52,17 @@ PEOPLE["Mitarbeiter"] = (
 STEP_TYPES = (
     StepType("ABLEHNUNG", "Ablehnung", "Ein Antrag wird abgelehnt."),
     StepType("ABRECHNUNG", "Abrechnung", "Jemand reicht nach einer Reise die Kosten zur Erstattung ein."),
-    StepType("ABSAGE", "Absage", "Einer Bewerberin oder einem Bewerber wird mitgeteilt, dass es mit der Stelle nichts wird."),
+    StepType(
+        "ABSAGE", "Absage",
+        "Einer Bewerberin oder einem Bewerber wird mitgeteilt, dass es mit der Stelle nichts wird.",
+    ),
     StepType("ANFRAGE", "Anfrage", "Jemand fragt, ob und zu welchem Preis etwas geliefert werden kann."),
     StepType("ANGEBOT", "Angebot", "Jemand nennt Preis und Bedingungen für eine Lieferung."),
     StepType("ANTRAG", "Antrag", "Jemand bittet um etwas, das genehmigt werden muss."),
-    StepType("AUFTRAGSBESTAETIGUNG", "Auftragsbestätigung", "Der Verkäufer bestätigt, dass er eine Bestellung angenommen hat."),
+    StepType(
+        "AUFTRAGSBESTAETIGUNG", "Auftragsbestätigung",
+        "Der Verkäufer bestätigt, dass er eine Bestellung angenommen hat.",
+    ),
     StepType("BEDARF", "Bedarf", "Eine Abteilung meldet, dass sie etwas braucht."),
     StepType("BESTAETIGUNG", "Bestätigung", "Jemand bestätigt, dass etwas Eingerichtetes funktioniert."),
     StepType("BESTELLUNG", "Bestellung", "Jemand bestellt verbindlich eine Ware oder Leistung."),
@@ -71,10 +77,16 @@ STEP_TYPES = (
     StepType("MAENGELANZEIGE", "Mängelanzeige", "Im Haus wird gemeldet, dass gelieferte Ware Mängel hat."),
     StepType("MAHNUNG", "Mahnung", "Jemand erinnert an eine offene Rechnung."),
     StepType("MELDUNG", "Meldung", "Eine Entscheidung über einen Antrag wird der Personalabteilung gemeldet."),
-    StepType("PRUEFUNG", "Prüfung", "Die Qualitätsabteilung berichtet, was sie an einer beanstandeten Lieferung gefunden hat."),
+    StepType(
+        "PRUEFUNG", "Prüfung",
+        "Die Qualitätsabteilung berichtet, was sie an einer beanstandeten Lieferung gefunden hat.",
+    ),
     StepType("RECHNUNG", "Rechnung", "Jemand stellt einen Betrag in Rechnung."),
     StepType("REKLAMATION", "Reklamation", "Ein Käufer beanstandet eine Lieferung beim Verkäufer."),
-    StepType("RUECKMELDUNG", "Rückmeldung", "Die Fachabteilung sagt nach dem Gespräch, was sie von der Bewerbung hält."),
+    StepType(
+        "RUECKMELDUNG", "Rückmeldung",
+        "Die Fachabteilung sagt nach dem Gespräch, was sie von der Bewerbung hält.",
+    ),
     StepType("STELLUNGNAHME", "Stellungnahme", "Der Verkäufer nimmt zu einer Beanstandung Stellung."),
     StepType("WEITERLEITUNG", "Weiterleitung", "Unterlagen werden an die zuständige Abteilung weitergegeben."),
     StepType("ZAHLUNG", "Zahlung", "Jemand teilt mit, dass ein Betrag überwiesen wurde."),

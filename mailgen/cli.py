@@ -6,14 +6,15 @@
 """
 
 import argparse
+from collections.abc import Sequence
 
 from mailgen import audit, grade
 from mailgen.package import write_task
 from mailgen.sampler import DIAL, sample_instance
 
 
-def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(prog="mailgen", description=__doc__.splitlines()[0])
+def main(argv: Sequence[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="mailgen", description=(__doc__ or "").splitlines()[0])
     commands = parser.add_subparsers(dest="command", required=True)
 
     generate = commands.add_parser("generate", help="write one instance as a task directory")

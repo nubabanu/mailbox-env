@@ -2,11 +2,20 @@
 name = "mailgen"
 version = "0.1.0"
 description = "Generates synthetic company mailboxes with known processes, as tasks for agents."
+readme = "README.md"
+license = { file = "LICENSE" }
 requires-python = ">=3.13"
 dependencies = []
 
 [dependency-groups]
-dev = ["pytest>=8"]
+dev = [
+    "deptry>=0.23",
+    "import-linter>=2.3",
+    "mypy>=1.15",
+    "pytest>=8",
+    "ruff>=0.11",
+    "vulture>=2.14",
+]
 
 [tool.uv]
 package = false
@@ -14,3 +23,82 @@ package = false
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
+
+[tool.ruff]
+target-version = "py313"
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "C90", "PL", "RUF"]
+ignore = [
+    "PLR0913",  # explicit parameters on case/mail builders are clearer than wrapper dicts
+    "PLR2004",  # small structural arity constants (e.g. edge pair length 2)
+    "RUF001",   # German umlauts and quotation marks in synthetic mail data
+]
+
+[tool.ruff.lint.per-file-ignores]
+"mailgen/package.py" = ["E501"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 12
+
+[tool.mypy]
+python_version = "3.13"
+files = ["mailgen", "tests"]
+strict = true
+
+[[tool.mypy.overrides]]
+module = [
+    "conftest",
+    "test_audit",
+    "test_catalogue",
+    "test_cli",
+    "test_determinism",
+    "test_grade",
+    "test_guarantees",
+    "test_package",
+    "test_policies",
+    "test_truth",
+]
+disallow_untyped_defs = false
+disallow_incomplete_defs = false
+disallow_untyped_calls = false
+
+[tool.vulture]
+paths = ["mailgen"]
+min_confidence = 80
+
+[tool.deptry]
+known_first_party = ["mailgen"]
+
+[tool.importlinter]
+root_package = "mailgen"
+
+[[tool.importlinter.contracts]]
+name = "Standalone verifier grader imports nothing from mailgen"
+type = "forbidden"
+source_modules = ["mailgen.grade"]
+forbidden_modules = [
+    "mailgen.audit",
+    "mailgen.catalogue",
+    "mailgen.cli",
+    "mailgen.model",
+    "mailgen.package",
+    "mailgen.policies",
+    "mailgen.render",
+    "mailgen.sampler",
+    "mailgen.truth",
+]
+
+[[tool.importlinter.contracts]]
+name = "Layered generator architecture"
+type = "layers"
+layers = [
+    "mailgen.__main__",
+    "mailgen.cli",
+    "mailgen.audit",
+    "mailgen.package | mailgen.sampler",
+    "mailgen.policies | mailgen.render",
+    "mailgen.truth | mailgen.catalogue",
+    "mailgen.model | mailgen.grade",
+]

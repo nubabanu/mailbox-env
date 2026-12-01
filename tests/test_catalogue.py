@@ -1,4 +1,4 @@
-"""The sample catalogue and the placeholder templates fit together.
+"""The company catalogue and the message templates fit together.
 
 These tests are for whoever edits catalogue.py or the templates file: they say
 at once when a step has no template or a wording breaks its own rule.

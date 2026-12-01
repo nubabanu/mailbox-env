@@ -98,9 +98,15 @@ def test_neighbour_excess_is_small_for_mixed_and_large_for_sorted_labels():
 
 
 def test_masking_hides_names_numbers_and_dates():
-    one = Email(JANA, UWE, MONDAY, subject="Rechnung B-12345", body="Hallo Uwe,\n\nRechnung vom 03.03.2025.\n\nJana Wolff")
-    other = Email(UWE, JANA, MONDAY, subject="Rechnung B-99", body="Hallo Jana,\n\nRechnung vom 17.04.2025.\n\nUwe Kranz")
-    different = Email(JANA, UWE, MONDAY, subject="Rechnung B-12345", body="Hallo Uwe,\n\nMahnung vom 03.03.2025.\n\nJana Wolff")
+    one = Email(
+        JANA, UWE, MONDAY, subject="Rechnung B-12345", body="Hallo Uwe,\n\nRechnung vom 03.03.2025.\n\nJana Wolff"
+    )
+    other = Email(
+        UWE, JANA, MONDAY, subject="Rechnung B-99", body="Hallo Jana,\n\nRechnung vom 17.04.2025.\n\nUwe Kranz"
+    )
+    different = Email(
+        JANA, UWE, MONDAY, subject="Rechnung B-12345", body="Hallo Uwe,\n\nMahnung vom 03.03.2025.\n\nJana Wolff"
+    )
     assert audit.masked(one) == audit.masked(other)
     assert audit.masked(one) != audit.masked(different)
 

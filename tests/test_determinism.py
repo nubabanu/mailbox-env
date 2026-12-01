@@ -26,7 +26,7 @@ def test_another_seed_gives_another_mailbox(level):
     assert mailbox(one) != mailbox(other)
 
 
-def mailbox(files) -> dict:
+def mailbox(files: dict[str, str]) -> dict[str, str]:
     return {path: text for path, text in files.items() if path.startswith("environment/mailbox/")}
 
 

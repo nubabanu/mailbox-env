@@ -5,29 +5,34 @@ is; here only the wording is chosen and the slots are filled.
 """
 
 import functools
+import random
 import tomllib
+from collections.abc import Iterable
 from pathlib import Path
+from typing import Any
 
-TEMPLATES = Path(__file__).parent / "templates" / "placeholder.toml"
+from mailgen.model import Email
+
+TEMPLATES = Path(__file__).parent / "templates" / "templates.toml"
 
 
 @functools.cache
-def load_templates(path: Path = TEMPLATES) -> dict:
-    with open(path, "rb") as file:
+def load_templates(path: Path = TEMPLATES) -> dict[str, Any]:
+    with path.open("rb") as file:
         return tomllib.load(file)
 
 
-def render(emails, rng, templates=None):
+def render(emails: Iterable[Email], rng: random.Random, templates: dict[str, Any] | None = None) -> None:
     """Fills in subject, text and body. Older mails first, because an answer quotes the mail before it."""
-    templates = templates or load_templates()
+    loaded = templates or load_templates()
     for mail in sorted(emails, key=lambda mail: mail.sent):
         slots = slots_of(mail)
-        mail.subject = subject_of(mail, templates, slots, rng)
-        mail.text = text_of(mail, templates, slots, rng)
-        mail.body = mail.text + quote_of(mail, templates, slots)
+        mail.subject = subject_of(mail, loaded, slots, rng)
+        mail.text = text_of(mail, loaded, slots, rng)
+        mail.body = mail.text + quote_of(mail, loaded, slots)
 
 
-def slots_of(mail) -> dict:
+def slots_of(mail: Email) -> dict[str, str]:
     old = mail.answers or mail.forwards
     return {
         "sender": mail.sender.name,
@@ -41,36 +46,38 @@ def slots_of(mail) -> dict:
     }
 
 
-def subject_of(mail, templates, slots, rng) -> str:
+def subject_of(mail: Email, templates: dict[str, Any], slots: dict[str, str], rng: random.Random) -> str:
     layout = templates["layout"]
-    if mail.noise:
-        return rng.choice(templates["noise"][mail.noise]["subjects"]).format(**slots)
+    if mail.noise is not None:
+        return str(rng.choice(templates["noise"][mail.noise]["subjects"])).format(**slots)
     if mail.forwards:
-        return layout["forward_subject"].format(**slots)
+        return str(layout["forward_subject"]).format(**slots)
     if not mail.names_step:
         # The subject says nothing about this step: it repeats the old one or is a stock phrase.
         if mail.answers:
-            return layout["reply_subject"].format(**slots)
-        return rng.choice(layout["generic_subjects"]).format(**slots)
-    own = templates["step"][mail.step]["subject"]
+            return str(layout["reply_subject"]).format(**slots)
+        return str(rng.choice(layout["generic_subjects"])).format(**slots)
+    assert mail.step is not None
+    own = str(templates["step"][mail.step]["subject"])
     if mail.shows_reference:
-        return layout["subject_with_reference"].format(**{**slots, "subject": own})
+        return str(layout["subject_with_reference"]).format(**{**slots, "subject": own})
     return own
 
 
-def text_of(mail, templates, slots, rng) -> str:
+def text_of(mail: Email, templates: dict[str, Any], slots: dict[str, str], rng: random.Random) -> str:
     layout = templates["layout"]
-    if mail.noise:
-        return rng.choice(templates["noise"][mail.noise]["texts"]).format(**slots)
+    if mail.noise is not None:
+        return str(rng.choice(templates["noise"][mail.noise]["texts"])).format(**slots)
+    assert mail.step is not None
     wordings = templates["step"][mail.step]["with_keyword" if mail.uses_keyword else "without_keyword"]
-    lines = [rng.choice(layout["greetings"]), "", rng.choice(wordings)]
+    lines = [str(rng.choice(layout["greetings"])), "", str(rng.choice(wordings))]
     if mail.shows_reference:
-        lines.append(layout["reference_line"])
-    lines += ["", rng.choice(layout["closings"])]
+        lines.append(str(layout["reference_line"]))
+    lines += ["", str(rng.choice(layout["closings"]))]
     return "\n".join(lines).format(**slots)
 
 
-def quote_of(mail, templates, slots) -> str:
+def quote_of(mail: Email, templates: dict[str, Any], slots: dict[str, str]) -> str:
     """The answered or forwarded mail, repeated below the new text as mail programs do."""
     layout = templates["layout"]
     old = mail.answers or mail.forwards
@@ -78,7 +85,7 @@ def quote_of(mail, templates, slots) -> str:
         return ""
     # In the line above the quote, the sender is the one who wrote the old mail.
     writer = {"sender": old.sender.name, "sender_first": old.sender.first_name}
-    header = layout["forward_header" if mail.forwards else "quote_header"].format(**{**slots, **writer})
+    header = str(layout["forward_header" if mail.forwards else "quote_header"]).format(**{**slots, **writer})
     lines = old.text.splitlines()
     if mail.answers:
         lines = ["> " + line for line in lines]

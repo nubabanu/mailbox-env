@@ -34,6 +34,7 @@ def process(answer, process_id):
 def test_exact_answer_earns_1_whatever_the_order_and_the_names():
     result = grade(right_answer(), EXPECTED)
     assert result["reward"] == 1
+    assert result["mean_f1"] == 1.0
     assert result["processes"]["K01"]["emails_exact"] and result["processes"]["K01"]["flow_exact"]
 
 
@@ -45,7 +46,10 @@ def test_one_email_in_the_wrong_place_earns_0():
     assert result["reward"] == 0
     assert result["processes"]["K01"]["emails_precision"] == 1.0
     assert result["processes"]["K01"]["emails_recall"] == pytest.approx(0.667)
+    assert result["processes"]["K01"]["emails_f1"] == 0.8
     assert result["noise_precision"] == 0.5
+    assert result["noise_f1"] == pytest.approx(0.667)
+    assert 0.0 < result["mean_f1"] < 1.0
     assert "K01: emails differ" in result["reason"] and "noise differs" in result["reason"]
 
 
