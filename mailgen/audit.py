@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Zuhal Karadavut
+
 """Checks a batch of generated instances.
 
 Reported as numbers: samples the guarantees threw away, mails that are equal

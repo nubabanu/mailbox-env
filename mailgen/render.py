@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Zuhal Karadavut
+
 """Writes subject and body of every mail from the templates.
 
 The templates are a data file. The sampler has already decided what each mail

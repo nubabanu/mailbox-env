@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Zuhal Karadavut
+
 """What is true about a mailbox: which mail belongs to which case and process, and how each process flows."""
 
 from collections.abc import Iterable, Sequence

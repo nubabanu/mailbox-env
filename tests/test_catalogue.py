@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Zuhal Karadavut
+
 """The company catalogue and the message templates fit together.
 
 These tests are for whoever edits catalogue.py or the templates file: they say

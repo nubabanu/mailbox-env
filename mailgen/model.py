@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Zuhal Karadavut
+
 """The data the generator works with: process definitions, cases, emails, instances."""
 
 from dataclasses import dataclass, field

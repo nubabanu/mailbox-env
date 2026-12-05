@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Zuhal Karadavut
+
 """Company catalogue, step glossary, process graphs, distractors, and noise.
 
 The company, its people, the glossary of step types, the eight processes and

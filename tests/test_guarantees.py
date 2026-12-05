@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Zuhal Karadavut
+
 """Every instance keeps the guarantees and follows the dial of its level."""
 
 import dataclasses

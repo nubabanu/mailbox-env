@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Zuhal Karadavut
+
 """Grades an answer against the truth.
 
 This file stands alone: it is copied into the verifier container of every

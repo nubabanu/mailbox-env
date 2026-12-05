@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Zuhal Karadavut
+
 """Samples one mailbox for a level and a seed.
 
 Everything random comes from one generator that is seeded with level, seed and

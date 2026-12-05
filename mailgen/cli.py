@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Zuhal Karadavut
+
 """The command line.
 
     python -m mailgen generate --level 2 --seed 7 --out tasks

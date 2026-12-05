@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Zuhal Karadavut
+
 """The truth and the directly-follows graph, on a log small enough to check by hand."""
 
 from datetime import datetime, timedelta

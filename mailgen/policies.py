@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Zuhal Karadavut
+
 """Answers that need no understanding of the mail.
 
 The reference answer is built from the truth and must earn reward 1. Every

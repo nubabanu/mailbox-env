@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 Zuhal Karadavut
+
 """The task directory has the layout Harbor expects and keeps the truth away from the agent."""
 
 import json
