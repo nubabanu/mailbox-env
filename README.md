@@ -20,3 +20,5 @@ uv run pytest
 ## Licence
 
 MIT, see [LICENSE](LICENSE).
+
+**Author:** [Zuhal Karadavut (Zuhal Sicim · @zuhalsicim)](https://zuhalsicimkaradavut.com)
