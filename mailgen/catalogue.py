@@ -12,9 +12,7 @@ firms and places are invented, and every mail address ends in ".example".
 from mailgen.model import CatalogueEntry, NoiseKind, Person, Process, Step, StepType
 
 COMPANY = "Halden & Roth Messtechnik GmbH"
-PLACE = "Neuwerder"
 DOMAIN = "halden-roth.example"
-DEPARTMENTS = ("Einkauf", "Vertrieb", "Buchhaltung", "Personal", "IT", "Qualität", "Wareneingang", "Leitung")
 
 
 def _people(domain: str, *names: str) -> list[Person]:
