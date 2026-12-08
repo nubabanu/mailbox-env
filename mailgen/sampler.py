@@ -16,7 +16,7 @@ from itertools import combinations
 from mailgen import catalogue
 from mailgen.grade import grade
 from mailgen.model import Case, Email, Instance, Person, Process
-from mailgen.policies import SHORTCUTS
+from mailgen.policies import SHORTCUTS, reference
 from mailgen.render import render
 from mailgen.truth import build_truth
 
@@ -305,9 +305,12 @@ def broken_guarantees(instance: Instance) -> list[str]:
         if not differ(one, other):
             problems.append(f"{one.id} and {other.id} differ in neither roles, step order nor named things")
     truth = build_truth(instance.emails)
+    if grade(reference(instance), truth)["reward"] != 1:
+        problems.append("the reference answer does not earn reward 1")
     for name, shortcut in SHORTCUTS.items():
-        if grade(shortcut(instance), truth)["reward"] == 1:
-            problems.append(f"the shortcut {name} gives the right answer")
+        # Reward is 0 or 1 today. Reject any positive reward, not only exactly 1.
+        if grade(shortcut(instance), truth)["reward"] > 0:
+            problems.append(f"the shortcut {name} scores above 0")
     biggest = max(len(process["emails"]) for process in truth["processes"].values())
     if 2 * biggest > len(instance.emails):
         problems.append("one process holds more than half of the emails")

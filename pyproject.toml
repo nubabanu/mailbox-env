@@ -38,6 +38,7 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 "mailgen/package.py" = ["E501"]
+"tests/test_shortcut_filter.py" = ["I001"]
 
 [tool.ruff.lint.mccabe]
 max-complexity = 12
@@ -58,6 +59,7 @@ module = [
     "test_guarantees",
     "test_package",
     "test_policies",
+    "test_shortcut_filter",
     "test_truth",
 ]
 disallow_untyped_defs = false
