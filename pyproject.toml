@@ -29,7 +29,7 @@ target-version = "py313"
 line-length = 120
 
 [tool.ruff.lint]
-select = ["E", "F", "W", "I", "B", "UP", "SIM", "C90", "PL", "RUF"]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "C90", "PL", "RUF", "ARG", "BLE"]
 ignore = [
     "PLR0913",  # explicit parameters on case/mail builders are clearer than wrapper dicts
     "PLR2004",  # small structural arity constants (e.g. edge pair length 2)
@@ -68,7 +68,7 @@ disallow_untyped_calls = false
 
 [tool.vulture]
 paths = ["mailgen"]
-min_confidence = 80
+min_confidence = 60
 
 [tool.deptry]
 known_first_party = ["mailgen"]
